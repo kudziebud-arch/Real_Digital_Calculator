@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>REALDIGTL CALC</title>
+    
+
+  </head>
+    
+  <body>
+  <!-- Engineering Calculator with Memory, Keyboard, Mobile Support -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Engineering Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.min.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #dfe6e9;
+      color: #2d3436;
+    }
+    .dark-mode {
+      background: #121212;
+      color: #dfe6e9;
+    }
+    .container {
+      max-width: 700px;
+      margin: 20px auto;
+      padding: 20px;
+      background: #ffffff;
+      border-radius: 15px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+    .dark-mode .container { background: #1e1e1e; }
+    .tab-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 15px;
+    }
+    .tab-buttons button {
+      flex: 1 1 30%;
+      padding: 10px;
+      font-size: 14px;
+      border: none;
+      border-radius: 8px;
+      background: #0984e3;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .tab-buttons button:hover {
+      background: #74b9ff;
+    }
+    .calc-tab { display: none; margin-top: 15px; }
+    .display {
+      width: 100%;
+      padding: 12px;
+      font-size: 22px;
+      border-radius: 8px;
+      border: 2px solid #ccc;
+      text-align: right;
+      margin-bottom: 10px;
+      background: #ecf0f1;
+    }
+    .dark-mode .display {
+      background: #2c2c2c;
+      color: white;
+      border: 2px solid #555;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .buttons button {
+      padding: 18px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      background: #dfe6e9;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .dark-mode .buttons button {
+      background: #333;
+      color: white;
+    }
+    .buttons button:hover {
+      background: #b2bec3;
+    }
+    input[type="number"], input[type="text"], select {
+      padding: 8px;
+      font-size: 16px;
+      width: 100%;
+      margin-bottom: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    table input { width: 50px; }
+    pre {
+      white-space: pre-wrap;
+      background: #ecf0f1;
+      padding: 10px;
+      border-radius: 8px;
+    }
+    .dark-mode pre { background: #2c2c2c; }
+    @media (max-width: 600px) {
+      .buttons button {
+        padding: 14px;
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="tab-buttons">
+      <button onclick="showTab('basic')">Basic</button>
+      <button onclick="showTab('scientific')">Scientific</button>
+      <button onclick="showTab('matrix')">Matrix</button>
+      <button onclick="showTab('complex')">Complex</button>
+      <button onclick="showTab('convert')">Converter</button>
+      <button onclick="showTab('graph')">Graph</button>
+      <button onclick="toggleDarkMode()">Toggle Theme</button>
+    </div>
+
+    <!-- Basic Calculator -->
+    <div class="calc-tab" id="basic">
+      <input type="text" class="display" id="basic-display" readonly />
+      <div class="buttons" id="basic-buttons"></div>
+    </div>
+
+    <!-- Scientific Calculator -->
+    <div class="calc-tab" id="scientific">
+      <label><input type="checkbox" id="deg-toggle" /> Degrees Mode</label>
+      <input type="text" class="display" id="sci-display" readonly />
+      <div class="buttons" id="sci-buttons"></div>
+    </div>
+
+    <!-- Matrix Calculator -->
+    <div class="calc-tab" id="matrix">
+      <h3>Matrix Calculator (4x4) + Scalar</h3>
+      <p>Matrix A:</p>
+      <table><tbody id="matrix-a"></tbody></table>
+      <p>Matrix B:</p>
+      <table><tbody id="matrix-b"></tbody></table>
+      <label>Operation:
+        <select id="matrix-op">
+          <option value="add">Add</option>
+          <option value="sub">Subtract</option>
+          <option value="mul">Multiply</option>
+        </select>
+      </label>
+      <label>Scalar:
+        <input type="number" id="scalar" value="1" />
+      </label>
+      <button onclick="calculateMatrix()">Calculate</button>
+      <pre id="matrix-result"></pre>
+    </div>
+
+    <!-- Complex Calculator -->
+    <div class="calc-tab" id="complex">
+      <input type="text" id="complex-input" placeholder="e.g., (2+3i)*(1-4i)" />
+      <button onclick="calculateComplex()">=</button>
+      <div id="complex-result"></div>
+    </div>
+
+    <!-- Converter -->
+    <div class="calc-tab" id="convert">
+      <input type="number" id="dec" placeholder="Decimal" oninput="convertBase(this.value)" />
+      <p>Binary: <span id="bin"></span></p>
+      <p>Octal: <span id="oct"></span></p>
+      <p>Hex: <span id="hex"></span></p>
+    </div>
+
+    <!-- Graph -->
+    <div class="calc-tab" id="graph">
+      <input type="text" id="graph-func" placeholder="e.g., x*x" />
+      <button onclick="plotGraph()">Plot</button>
+      <div id="plot" style="height: 400px;"></div>
+    </div>
+  </div>
+
+  <script>
+    // === Setup ===
+    function showTab(id) {
+      document.querySelectorAll(".calc-tab").forEach(tab => tab.style.display = "none");
+      document.getElementById(id).style.display = "block";
+    }
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark-mode");
+    }
+    showTab("basic");
+
+    // === Memory Management ===
+    let memory = [];
+    function memoryAdd(val) {
+      if (!isNaN(val)) memory.push(val);
+      alert("Saved to memory.");
+    }
+    function memoryRecall(displayId) {
+      const val = memory[memory.length - 1];
+      if (val !== undefined) document.getElementById(displayId).value += val;
+    }
+    function memoryClear() {
+      memory = [];
+      alert("Memory cleared.");
+    }
+    function memoryHistory() {
+      alert("Memory:\n" + (memory.length ? memory.join('\n') : "No memory yet."));
+    }
+
+    // === Basic Calculator ===
+    const basicDisplay = document.getElementById("basic-display");
+    const basicKeys = ['7','8','9','/','4','5','6','*','1','2','3','-','0','.','=','+','C','M+','MR','MC','H'];
+    const basicButtons = document.getElementById("basic-buttons");
+    basicKeys.forEach(key => {
+      const btn = document.createElement("button");
+      btn.textContent = key;
+      btn.onclick = () => {
+        if (key === 'C') basicDisplay.value = '';
+        else if (key === '=') {
+          try {
+            const result = eval(basicDisplay.value);
+            basicDisplay.value = result;
+          } catch { basicDisplay.value = "Error"; }
+        }
+        else if (key === 'M+') memoryAdd(basicDisplay.value);
+        else if (key === 'MR') memoryRecall('basic-display');
+        else if (key === 'MC') memoryClear();
+        else if (key === 'H') memoryHistory();
+        else basicDisplay.value += key;
+      };
+      basicButtons.appendChild(btn);
+    });
+
+    document.addEventListener("keydown", e => {
+      if (document.getElementById('basic').style.display === 'block') {
+        if ("0123456789/*-+.()".includes(e.key)) basicDisplay.value += e.key;
+        else if (e.key === "Enter") {
+          e.preventDefault();
+          try { basicDisplay.value = eval(basicDisplay.value); }
+          catch { basicDisplay.value = "Error"; }
+        } else if (e.key === "Backspace") {
+          basicDisplay.value = basicDisplay.value.slice(0, -1);
+        }
+      }
+    });
+
+    // === Scientific Calculator ===
+    const sciDisplay = document.getElementById("sci-display");
+    const sciButtons = document.getElementById("sci-buttons");
+    const sciKeys = ['7','8','9','/','4','5','6','*','1','2','3','-','0','.','+','(',')',
+      'sqrt','sin','cos','tan','asin','acos','atan','log','exp','PI','E','^','=','C','M+','MR','MC','H'];
+
+    sciKeys.forEach(key => {
+      const btn = document.createElement("button");
+      btn.textContent = key;
+      btn.onclick = () => {
+        if (key === '=') calculateSci();
+        else if (key === 'C') sciDisplay.value = '';
+        else if (key === 'M+') memoryAdd(sciDisplay.value);
+        else if (key === 'MR') memoryRecall('sci-display');
+        else if (key === 'MC') memoryClear();
+        else if (key === 'H') memoryHistory();
+        else appendSciFunction(key);
+      };
+      sciButtons.appendChild(btn);
+    });
+
+    function appendSciFunction(key) {
+      const map = {
+        sqrt: 'sqrt(', sin: 'sin(', cos: 'cos(', tan: 'tan(',
+        asin: 'asin(', acos: 'acos(', atan: 'atan(',
+        log: 'log(', exp: 'exp(', PI: 'pi', E: 'e', '^': '^'
+      };
+      sciDisplay.value += map[key] || key;
+    }
+
+    function degToRad(d) { return d * Math.PI / 180; }
+    function radToDeg(r) { return r * 180 / Math.PI; }
+
+    function calculateSci() {
+      let expr = sciDisplay.value.replace(/\^/g, '**');
+      const degMode = document.getElementById('deg-toggle').checked;
+      if (degMode) {
+        expr = expr
+          .replace(/sin\(([^)]+)\)/g, 'sin(degToRad($1))')
+          .replace(/cos\(([^)]+)\)/g, 'cos(degToRad($1))')
+          .replace(/tan\(([^)]+)\)/g, 'tan(degToRad($1))')
+          .replace(/asin\(([^)]+)\)/g, 'radToDeg(asin($1))')
+          .replace(/acos\(([^)]+)\)/g, 'radToDeg(acos($1))')
+          .replace(/atan\(([^)]+)\)/g, 'radToDeg(atan($1))');
+      }
+      try {
+        const result = math.evaluate(expr, {
+          sin: math.sin, cos: math.cos, tan: math.tan,
+          asin: math.asin, acos: math.acos, atan: math.atan,
+          sqrt: math.sqrt, log: math.log10, exp: math.exp,
+          pi: Math.PI, e: Math.E, degToRad, radToDeg
+        });
+        sciDisplay.value = +result.toFixed(10);
+      } catch {
+        sciDisplay.value = "Error";
+      }
+    }
+
+    // === Other Tabs (unchanged) ===
+    function calculateComplex() {
+      try {
+        const input = document.getElementById("complex-input").value;
+        const result = math.evaluate(input);
+        document.getElementById("complex-result").innerText = result.toString();
+      } catch {
+        document.getElementById("complex-result").innerText = "Error";
+      }
+    }
+
+    function convertBase(val) {
+      const num = parseInt(val);
+      document.getElementById("bin").textContent = isNaN(num) ? 'Error' : num.toString(2);
+      document.getElementById("oct").textContent = isNaN(num) ? 'Error' : num.toString(8);
+      document.getElementById("hex").textContent = isNaN(num) ? 'Error' : num.toString(16).toUpperCase();
+    }
+
+    function createMatrixInputs(id) {
+      const tbody = document.getElementById(id);
+      for (let r = 0; r < 4; r++) {
+        const tr = document.createElement('tr');
+        for (let c = 0; c < 4; c++) {
+          const td = document.createElement('td');
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.value = 0;
+          td.appendChild(input);
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+    }
+    createMatrixInputs('matrix-a');
+    createMatrixInputs('matrix-b');
+
+    function getMatrix(id) {
+      return [...document.getElementById(id).rows].map(row =>
+        [...row.cells].map(cell => parseFloat(cell.firstChild.value)));
+    }
+
+    function matrixAdd(A,B) { return A.map((r,i)=>r.map((v,j)=>v+B[i][j])); }
+    function matrixSub(A,B) { return A.map((r,i)=>r.map((v,j)=>v-B[i][j])); }
+    function matrixMul(A,B) {
+      const res = Array(4).fill().map(() => Array(4).fill(0));
+      for (let i = 0; i < 4; i++)
+        for (let j = 0; j < 4; j++)
+          for (let k = 0; k < 4; k++)
+            res[i][j] += A[i][k] * B[k][j];
+      return res;
+    }
+    function scalarMul(A,s) { return A.map(r => r.map(v => v * s)); }
+    function matrixToString(M) { return M.map(r => r.map(v => v.toFixed(2)).join('\t')).join('\n'); }
+
+    function calculateMatrix() {
+      const A = getMatrix('matrix-a');
+      const B = getMatrix('matrix-b');
+      const op = document.getElementById('matrix-op').value;
+      const scalar = parseFloat(document.getElementById('scalar').value);
+      let res = op === 'add' ? matrixAdd(A,B) : op === 'sub' ? matrixSub(A,B) : matrixMul(A,B);
+      res = scalarMul(res, scalar);
+      document.getElementById('matrix-result').textContent = matrixToString(res);
+    }
+
+    function plotGraph() {
+      const expr = document.getElementById("graph-func").value;
+      const x = [], y = [];
+      for (let i = -10; i <= 10; i += 0.1) {
+        x.push(i);
+        try { y.push(math.evaluate(expr, {x: i})); }
+        catch { y.push(null); }
+      }
+      Plotly.newPlot("plot", [{ x, y, mode: "lines" }], { margin: { t: 10 } });
+    }
+  </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
